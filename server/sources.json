@@ -1,0 +1,74 @@
+{
+  "sources": [
+    {
+      "name": "vbskycn_ipv4",
+      "urls": [
+        "https://live.zbds.top/tv/iptv4.m3u"
+      ]
+    },
+    {
+      "name": "suxuang_ipv4",
+      "urls": [
+        "https://gh-proxy.org/raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u",
+        "https://raw.githubusercontent.com/suxuang/myIPTV/main/ipv4.m3u"
+      ]
+    },
+    {
+      "name": "zwc456baby_alive",
+      "urls": [
+        "https://raw.githubusercontent.com/zwc456baby/iptv_alive/master/live.txt",
+        "https://gh-proxy.org/raw.githubusercontent.com/zwc456baby/iptv_alive/master/live.txt"
+      ]
+    },
+    {
+      "name": "kimentanm_aptv",
+      "urls": [
+        "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+        "https://gh-proxy.org/raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u"
+      ]
+    },
+    {
+      "name": "iptv_org_cn",
+      "urls": [
+        "https://raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u",
+        "https://gh-proxy.org/raw.githubusercontent.com/iptv-org/iptv/master/streams/cn.m3u"
+      ]
+    }
+  ],
+  "blocked_patterns": [
+    "gslb/zbdq",
+    "gslb/dsdq",
+    "kwimgs.com",
+    "63.141.230.178",
+    "38.75.136.137",
+    "204.12.221.218",
+    "74.91.26.218",
+    "198.204.228.26",
+    "107.150.60.122",
+    "t.061899.xyz",
+    "iptv.huuc.edu.cn",
+    "www.lizhinas.top",
+    "112.27.235.94",
+    "175.8.28.207",
+    "zby.130519.xyz",
+    "148.135.93.213"
+  ],
+  "channel_aliases": {
+    "BRTV北京卫视": "北京卫视",
+    "上海东方卫视": "东方卫视",
+    "CGTN记录": "CGTN纪录",
+    "CGTNDocumentary": "CGTN纪录",
+    "凤凰卫视台": "凤凰卫视中文台"
+  },
+  "max_streams_per_channel": 4,
+  "probe_timeout_seconds": 5,
+  "probe_workers": 32,
+  "per_host_concurrency": 3,
+  "probe_speed_bytes": 131072,
+  "probe_speed_timeout_seconds": 2.5,
+  "min_channels_to_publish": 20,
+  "min_publish_ratio": 0.5,
+  "full_refresh_interval_hours": 6,
+  "recheck_interval_minutes": 90,
+  "include_ipv6": false
+}

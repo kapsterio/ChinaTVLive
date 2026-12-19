@@ -1,0 +1,17 @@
+services:
+  iptv-server:
+    build: .
+    container_name: chinatvlive-server
+    restart: unless-stopped
+    # 如需在局域网内启用电视 APP 的 UDP 广播自动发现，推荐改为 network_mode: host 并注释 ports
+    ports:
+      - "8765:8765"
+      - "8768:8768/udp"
+    environment:
+      - TZ=Asia/Shanghai
+      - PORT=8765
+      - DISCOVER_PORT=8768
+      - REFRESH_HOUR=4
+    volumes:
+      - ./data:/app/data
+      - ./sources.json:/app/sources.json:ro
