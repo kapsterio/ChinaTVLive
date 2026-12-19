@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -596,6 +598,8 @@ private fun SourceDrawer(
     onSaveServerUrl: (String) -> Unit,
     onEnableAutoDiscovery: () -> Unit
 ) {
+    val isCustomActive = selectedSourceId == com.chinatvlive.app.model.BuiltinSources.SERVER_SOURCE_ID && !autoDiscover
+    var customEnabled by remember(isCustomActive) { mutableStateOf(isCustomActive) }
     var serverUrlText by remember(serverUrl) { mutableStateOf(serverUrl) }
     val firstFocus = remember { FocusRequester() }
 
@@ -603,11 +607,15 @@ private fun SourceDrawer(
         runCatching { firstFocus.requestFocus() }
     }
 
+    val autoSource = sources.firstOrNull { it.id == com.chinatvlive.app.model.BuiltinSources.SERVER_SOURCE_ID }
+    val builtinSource = sources.firstOrNull { it.id == com.chinatvlive.app.model.BuiltinSources.BUILTIN_SOURCE_ID }
+
     Column(
         modifier = Modifier
             .fillMaxHeight()
-            .width(420.dp)
+            .width(380.dp)
             .background(Color(0xF20F172A))
+            .verticalScroll(rememberScrollState())
             .padding(24.dp)
     ) {
         Row(
@@ -616,7 +624,7 @@ private fun SourceDrawer(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "直播源与设置",
+                text = "直播源设置",
                 color = Color.White,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
@@ -624,12 +632,19 @@ private fun SourceDrawer(
             TvFocusableItem(
                 selected = false,
                 onClick = onRefresh,
-                modifier = Modifier.focusRequester(firstFocus)
+                modifier = Modifier
+                    .width(96.dp)
+                    .focusRequester(firstFocus)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Refresh, contentDescription = null, tint = Color(0xFF38BDF8), modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Default.Refresh,
+                        contentDescription = null,
+                        tint = Color(0xFF38BDF8),
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("刷新列表", color = Color.White, fontSize = 14.sp)
+                    Text("刷新", color = Color.White, fontSize = 14.sp)
                 }
             }
         }
@@ -638,83 +653,149 @@ private fun SourceDrawer(
             Spacer(modifier = Modifier.height(12.dp))
             TvFocusableItem(selected = false, onClick = onSwitchBackupStream) {
                 Text(
-                    text = "切换当前频道备用线路（当前 ${currentStreamIndex + 1}/${currentChannel.streams.size}）",
+                    text = "切换备用线路 (${currentStreamIndex + 1}/${currentChannel.streams.size})",
                     color = Color(0xFF7DD3FC),
                     fontSize = 14.sp
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-        Text("选择直播源订阅：", color = Color(0xFF94A3B8), fontSize = 14.sp)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(sources, key = { it.id }) { source ->
-                val isSelected = source.id == selectedSourceId
-                TvFocusableItem(
-                    selected = isSelected,
-                    onClick = { onSelectSource(source) }
-                ) {
-                    Column {
-                        Text(
-                            text = source.name,
-                            color = if (isSelected) Color(0xFF38BDF8) else Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = source.description,
-                            color = Color(0xFF94A3B8),
-                            fontSize = 12.sp,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
+        if (autoSource != null) {
+            val isAutoSelected = selectedSourceId == autoSource.id && autoDiscover && !customEnabled
+            TvFocusableItem(
+                selected = isAutoSelected,
+                onClick = {
+                    customEnabled = false
+                    onEnableAutoDiscovery()
                 }
+            ) {
+                Column {
+                    Text(
+                        text = "自动发现直播源（默认）",
+                        color = if (isAutoSelected) Color(0xFF38BDF8) else Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = serverUrl.ifBlank { "自动搜索局域网服务器" },
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+        }
+
+        if (builtinSource != null) {
+            val isBuiltinSelected = selectedSourceId == builtinSource.id && !customEnabled
+            TvFocusableItem(
+                selected = isBuiltinSelected,
+                onClick = {
+                    customEnabled = false
+                    onSelectSource(builtinSource)
+                }
+            ) {
+                Column {
+                    Text(
+                        text = builtinSource.name,
+                        color = if (isBuiltinSelected) Color(0xFF38BDF8) else Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = builtinSource.description,
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+
+        TvFocusableItem(
+            selected = customEnabled || isCustomActive,
+            onClick = {
+                val next = !customEnabled
+                customEnabled = next
+                if (!next && isCustomActive) {
+                    onEnableAutoDiscovery()
+                }
+            }
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "自定义直播源",
+                        color = if (customEnabled || isCustomActive) Color(0xFF38BDF8) else Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = if (customEnabled || isCustomActive) "手动输入 M3U / 服务器地址" else "开启后可自行输入地址",
+                        color = Color(0xFF94A3B8),
+                        fontSize = 12.sp
+                    )
+                }
+                Switch(
+                    checked = customEnabled,
+                    onCheckedChange = { checked ->
+                        customEnabled = checked
+                        if (!checked && isCustomActive) {
+                            onEnableAutoDiscovery()
+                        }
+                    },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = Color.White,
+                        checkedTrackColor = Color(0xFF0284C7),
+                        uncheckedThumbColor = Color(0xFF94A3B8),
+                        uncheckedTrackColor = Color(0xFF334155)
+                    )
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(
-            text = if (autoDiscover) "自建服务器地址（已开启局域网自动发现）：" else "自建服务器地址（手动固定）：",
-            color = Color(0xFF94A3B8),
-            fontSize = 12.sp
-        )
-        Spacer(modifier = Modifier.height(6.dp))
-        OutlinedTextField(
-            value = serverUrlText,
-            onValueChange = { serverUrlText = it },
-            placeholder = { Text("例如 http://服务器IP:8767/channels.m3u", color = Color(0xFF64748B), fontSize = 13.sp) },
-            singleLine = true,
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
-                focusedBorderColor = Color(0xFF38BDF8),
-                unfocusedBorderColor = Color(0xFF334155)
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            TvButton(
-                text = if (autoDiscover) "重新自动发现" else "自动发现",
-                modifier = Modifier.weight(1f)
-            ) {
-                onEnableAutoDiscovery()
-            }
-            TvButton(
-                text = "保存手动地址",
-                modifier = Modifier.weight(1f)
-            ) {
-                onSaveServerUrl(serverUrlText)
+        AnimatedVisibility(visible = customEnabled) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = serverUrlText,
+                    onValueChange = { serverUrlText = it },
+                    placeholder = {
+                        Text(
+                            "http://服务器IP:8765/channels.m3u",
+                            color = Color(0xFF64748B),
+                            fontSize = 13.sp
+                        )
+                    },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        focusedBorderColor = Color(0xFF38BDF8),
+                        unfocusedBorderColor = Color(0xFF334155)
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                TvButton(
+                    text = "保存并使用",
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    onSaveServerUrl(serverUrlText)
+                }
             }
         }
     }

@@ -96,14 +96,22 @@ class ChannelRepository(context: Context) {
 
     fun getAvailableSources(): List<PlaylistSource> {
         val serverUrl = getServerUrl()
-        val autoLabel = if (isAutoDiscoverEnabled()) "自动发现: $serverUrl" else serverUrl
-        val serverSource = PlaylistSource(
-            id = BuiltinSources.SERVER_SOURCE_ID,
-            name = "我的服务器源（每日自动更新）",
-            description = autoLabel,
-            url = serverUrl
-        )
-        return listOf(serverSource) + BuiltinSources.fallbackSources
+        val serverSource = if (isAutoDiscoverEnabled()) {
+            PlaylistSource(
+                id = BuiltinSources.SERVER_SOURCE_ID,
+                name = "自动发现直播源",
+                description = serverUrl,
+                url = serverUrl
+            )
+        } else {
+            PlaylistSource(
+                id = BuiltinSources.SERVER_SOURCE_ID,
+                name = "自定义直播源",
+                description = serverUrl,
+                url = serverUrl
+            )
+        }
+        return listOf(serverSource, BuiltinSources.builtinSource)
     }
 
     fun getSelectedSourceId(): String {

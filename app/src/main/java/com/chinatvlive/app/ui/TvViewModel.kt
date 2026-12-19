@@ -244,6 +244,10 @@ class TvViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun selectSource(source: PlaylistSource) {
+        if (source.id == com.chinatvlive.app.model.BuiltinSources.SERVER_SOURCE_ID) {
+            enableAutoDiscovery()
+            return
+        }
         repository.setSelectedSourceId(source.id)
         _uiState.update {
             it.copy(
